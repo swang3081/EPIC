@@ -3,13 +3,13 @@
 # EPIC: Robust Self-Intersection Handling via Early Prevention in Neural Cloth Simulation
 
 [Sinan Wang](https://github.com/swang3081)<sup>1</sup>,
-Zhouyingcheng Liao<sup>2</sup>,
-Jinjin He<sup>1</sup>,
-Yuchen Sun<sup>1</sup>,
-Duowen Chen<sup>1</sup>,
+[Zhouyingcheng Liao](https://zycliao.com/)<sup>2</sup>,
+[Jinjin He](https://jinjinhe2001.github.io/)<sup>1</sup>,
+[Yuchen Sun](https://yuchen-sun-cg.github.io/)<sup>1</sup>,
+[Duowen Chen](https://cdwj.github.io/)<sup>1</sup>,
 Jihun Yu<sup>3</sup>,
-Taku Komura<sup>2</sup>,
-Bo Zhu<sup>1</sup>
+[Taku Komura](https://i.cs.hku.hk/~taku/)<sup>2</sup>,
+[Bo Zhu](https://faculty.cc.gatech.edu/~bozhu/)<sup>1</sup>
 
 <sup>1</sup>Georgia Institute of Technology &nbsp;&nbsp; <sup>2</sup>Max Planck Institute for Informatics &nbsp;&nbsp; <sup>3</sup>Epic Games
 
