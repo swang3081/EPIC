@@ -113,8 +113,8 @@
     <a class="brand" href="#">EPIC</a>
     <span class="links" style="display:flex;gap:22px">
       <a href="#overview">Overview</a>
-      <a href="#method">Method</a>
       <a href="#results">Results</a>
+      <a href="#method">Method</a>
       <a href="#comparisons">Comparisons</a>
       <a href="#ablation">Ablation</a>
       <a href="#video">Video</a>
@@ -189,6 +189,37 @@
   </div>
 </section>
 
+<section id="results">
+  <div class="wrap">
+    <h2>Qualitative and quantitative results</h2>
+    <p class="sub">Against HOOD, SENC and ContourCraft's losses trained on the same network.</p>
+    <figure>
+      <img src="static/images/fig5_qualitative.jpg" alt="Qualitative comparison with HOOD, SENC and ContourCraft loss">
+      <figcaption>Full view and 2.5&times; close-up of the boxed region. All baselines leave crossed folds or panels
+        folded through the cloth, while EPIC has no intersection in every case. Green: triangles of intersecting pairs;
+        numbers: intersecting pairs of the whole garment (&darr;).</figcaption>
+    </figure>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">Method</th><th colspan="2">t-shirt</th><th colspan="2">long skirt</th><th colspan="2">dress</th></tr>
+          <tr><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HOOD</td><td>159</td><td>85.8</td><td>51.0</td><td>32.2</td><td>38.8</td><td>45.5</td></tr>
+          <tr><td>SENC</td><td>61.2</td><td>88.3</td><td>24.8</td><td>50.6</td><td>14.8</td><td>62.8</td></tr>
+          <tr><td>ContourCraft loss</td><td>19.7</td><td>29.0</td><td>591</td><td>81.6</td><td>212</td><td>25.4</td></tr>
+          <tr class="ours"><td>EPIC (ours)</td><td>1.48</td><td>15.2</td><td>2.31</td><td>6.4</td><td>0.526</td><td>5.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">SENC's four held-out AMASS sequences (2175 frames). Exact CGAL counts of intersecting triangle
+      pairs. EPIC and the ContourCraft loss: mean over five stage-2 checkpoints; HOOD and SENC: released models.
+      Tangles on the long skirt (runs of &gt; 20 pairs): SENC spends 429 frames per roll-out tangled with a longest
+      tangle of 97 frames; EPIC spends 50 frames, and its longest tangle lasts 16 frames.</p>
+  </div>
+</section>
+
 <section id="method">
   <div class="wrap">
     <h2>Method</h2>
@@ -222,37 +253,6 @@
           learns to avoid the predictions that led to the crossing.</p>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="results">
-  <div class="wrap">
-    <h2>Qualitative and quantitative results</h2>
-    <p class="sub">Against HOOD, SENC and ContourCraft's losses trained on the same network.</p>
-    <figure>
-      <img src="static/images/fig5_qualitative.jpg" alt="Qualitative comparison with HOOD, SENC and ContourCraft loss">
-      <figcaption>Full view and 2.5&times; close-up of the boxed region. All baselines leave crossed folds or panels
-        folded through the cloth, while EPIC has no intersection in every case. Green: triangles of intersecting pairs;
-        numbers: intersecting pairs of the whole garment (&darr;).</figcaption>
-    </figure>
-    <div class="tablewrap">
-      <table>
-        <thead>
-          <tr><th rowspan="2">Method</th><th colspan="2">t-shirt</th><th colspan="2">long skirt</th><th colspan="2">dress</th></tr>
-          <tr><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>HOOD</td><td>159</td><td>85.8</td><td>51.0</td><td>32.2</td><td>38.8</td><td>45.5</td></tr>
-          <tr><td>SENC</td><td>61.2</td><td>88.3</td><td>24.8</td><td>50.6</td><td>14.8</td><td>62.8</td></tr>
-          <tr><td>ContourCraft loss</td><td>19.7</td><td>29.0</td><td>591</td><td>81.6</td><td>212</td><td>25.4</td></tr>
-          <tr class="ours"><td>EPIC (ours)</td><td>1.48</td><td>15.2</td><td>2.31</td><td>6.4</td><td>0.526</td><td>5.5</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">SENC's four held-out AMASS sequences (2175 frames). Exact CGAL counts of intersecting triangle
-      pairs. EPIC and the ContourCraft loss: mean over five stage-2 checkpoints; HOOD and SENC: released models.
-      Tangles on the long skirt (runs of &gt; 20 pairs): SENC spends 429 frames per roll-out tangled with a longest
-      tangle of 97 frames; EPIC spends 50 frames, and its longest tangle lasts 16 frames.</p>
   </div>
 </section>
 
