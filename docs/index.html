@@ -80,7 +80,7 @@
            font: 500 14px Inter, sans-serif; color: var(--muted); }
     .tab.active, .tab:hover { border-color: var(--plum); color: var(--plum); background: var(--plum-soft); }
     .player { max-width: 960px; margin: 0 auto; }
-    .player video { border: 1px solid var(--line); }
+    .player video { width: 100%; display: block; border-radius: 10px; border: 1px solid var(--line); }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .vcard video { border: 1px solid var(--line); }
@@ -114,8 +114,8 @@
     <span class="links" style="display:flex;gap:22px">
       <a href="#overview">Overview</a>
       <a href="#method">Method</a>
-      <a href="#comparisons">Comparisons</a>
       <a href="#results">Results</a>
+      <a href="#comparisons">Comparisons</a>
       <a href="#ablation">Ablation</a>
       <a href="#video">Video</a>
       <a href="#bibtex">BibTeX</a>
@@ -189,25 +189,6 @@
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <h2>Small crossings become persistent tangles</h2>
-    <p class="sub">In SENC, a crossing that starts small can grow over a few frames and then stays for a long time.
-      EPIC stops it while it is still shallow.</p>
-    <div class="grid2">
-      <figure class="vcard"><video src="static/videos/teaser_motion.mp4" poster="static/images/poster_teaser_motion.jpg" autoplay muted loop playsinline></video>
-        <h3>EPIC in motion</h3></figure>
-      <figure class="vcard"><video src="static/videos/tangle_intro.mp4" poster="static/images/poster_tangle_intro.jpg" autoplay muted loop playsinline></video>
-        <h3>A small crossing in SENC vs. EPIC</h3></figure>
-    </div>
-    <figure style="margin-top:30px">
-      <img src="static/images/filmstrip.jpg" alt="Film strip of a crossing event, SENC vs EPIC">
-      <figcaption>One crossing event on the long skirt, followed through time. SENC's crossing grows over several frames to
-        239 intersecting pairs; EPIC keeps the skirt free of intersections throughout. Green: triangles of intersecting pairs.</figcaption>
-    </figure>
-  </div>
-</section>
-
 <section id="method">
   <div class="wrap">
     <h2>Method</h2>
@@ -244,25 +225,6 @@
   </div>
 </section>
 
-<section id="comparisons">
-  <div class="wrap">
-    <h2>Comparisons with SENC</h2>
-    <p class="sub">Side-by-side roll-outs of the released SENC model (left) and EPIC (right) on unseen garments and
-      motions. Pink: inner side of the cloth.</p>
-    <div class="tabs" id="cmp-tabs">
-      <button class="tab active" data-src="cmp_longskirt">Long skirt</button>
-      <button class="tab" data-src="cmp_longsleeves">Long sleeves</button>
-      <button class="tab" data-src="cmp_slitdress">Slit dress</button>
-      <button class="tab" data-src="cmp_dress">Dress</button>
-      <button class="tab" data-src="cmp_trousers">Trousers</button>
-      <button class="tab" data-src="cmp_openshirt">Open shirt</button>
-    </div>
-    <div class="player">
-      <video id="cmp-video" src="static/videos/cmp_longskirt.mp4" poster="static/images/poster_cmp_longskirt.jpg" autoplay muted loop playsinline controls></video>
-    </div>
-  </div>
-</section>
-
 <section id="results">
   <div class="wrap">
     <h2>Qualitative and quantitative results</h2>
@@ -294,6 +256,25 @@
   </div>
 </section>
 
+<section id="comparisons">
+  <div class="wrap">
+    <h2>Comparisons with SENC</h2>
+    <p class="sub">Side-by-side roll-outs of the released SENC model (left) and EPIC (right) on unseen garments and
+      motions. Pink: inner side of the cloth.</p>
+    <div class="tabs" id="cmp-tabs">
+      <button class="tab active" data-src="cmp_longskirt">Long skirt</button>
+      <button class="tab" data-src="cmp_longsleeves">Long sleeves</button>
+      <button class="tab" data-src="cmp_slitdress">Slit dress</button>
+      <button class="tab" data-src="cmp_dress">Dress</button>
+      <button class="tab" data-src="cmp_trousers">Trousers</button>
+      <button class="tab" data-src="cmp_openshirt">Open shirt</button>
+    </div>
+    <div class="player">
+      <video id="cmp-video" src="static/videos/cmp_longskirt.mp4" poster="static/images/poster_cmp_longskirt.jpg" autoplay muted loop playsinline controls></video>
+    </div>
+  </div>
+</section>
+
 <section id="ablation">
   <div class="wrap">
     <h2>Ablation: iBPTT</h2>
@@ -304,6 +285,25 @@
       <figure class="vcard"><video src="static/videos/abl_hooddress.mp4" poster="static/images/poster_abl_hooddress.jpg" autoplay muted loop playsinline></video><h3>Hooded tight dress</h3></figure>
       <figure class="vcard"><video src="static/videos/abl_longskirt.mp4" poster="static/images/poster_abl_longskirt.jpg" autoplay muted loop playsinline></video><h3>Long skirt</h3></figure>
     </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Small crossings become persistent tangles</h2>
+    <p class="sub">In SENC, a crossing that starts small can grow over a few frames and then stays for a long time.
+      EPIC stops it while it is still shallow.</p>
+    <div class="grid2">
+      <figure class="vcard"><video src="static/videos/teaser_motion.mp4" poster="static/images/poster_teaser_motion.jpg" autoplay muted loop playsinline></video>
+        <h3>EPIC in motion</h3></figure>
+      <figure class="vcard"><video src="static/videos/tangle_intro.mp4" poster="static/images/poster_tangle_intro.jpg" autoplay muted loop playsinline></video>
+        <h3>A small crossing in SENC vs. EPIC</h3></figure>
+    </div>
+    <figure style="margin-top:30px">
+      <img src="static/images/filmstrip.jpg" alt="Film strip of a crossing event, SENC vs EPIC">
+      <figcaption>One crossing event on the long skirt, followed through time. SENC's crossing grows over several frames to
+        239 intersecting pairs; EPIC keeps the skirt free of intersections throughout. Green: triangles of intersecting pairs.</figcaption>
+    </figure>
   </div>
 </section>
 
