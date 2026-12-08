@@ -1,0 +1,8 @@
+.idea
+__pycache__/
+*.pyc
+build/
+*.egg-info/
+outputs/
+hood_data/
+*.pth

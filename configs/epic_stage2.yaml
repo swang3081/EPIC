@@ -1,0 +1,103 @@
+# EPIC stage 2 (paper Sec. 3.3-3.4, Alg. 1): w*E_M (w = 10) + physical energies in the regular SENC loop, plus the
+# inserted, onset-targeted BPTT gradient lambda*g_b every N iterations. Weights-only init from the stage-1 120k
+# checkpoint (experiment.checkpoint_path, relative to $HOOD_DATA); iterations restart at 0.
+#   python train_epic.py config=epic_stage2 experiment.max_iter=70000
+# The `ibptt:` block is read by epic/inserted_bptt.py (train.py ignores it); every key can be overridden on the
+# command line as ibptt.<key>=<value>.
+ibptt:
+  refresh_every: 1000   # onset-buffer refresh every 1000 iterations,
+  gen_start: 500        # the first one at iteration 500
+  n_rollouts: 32        # gradient-free roll-outs per refresh
+  L: 128                # max frames per roll-out, from frame 0
+  quiet: 3              # onset = > 0 pairs after >= 3 intersection-free frames (rest-mesh pairs excluded)
+  m: 5                  # start = state 5 frames before the onset
+  growth: 10            # logged growth profile: frames f .. f + 10
+  N: 10                 # one inserted gradient every 10 iterations,
+  start: 500            # from iteration 500 on
+  K: 20                 # max inserted roll-out steps
+  G: 5                  # stop G steps after the first firing step; sources = firing steps up to there
+  P: 100                # sources only while the pair count stays <= 100
+  T: 10                 # adjoint truncation
+  lam: 0.0917           # median |g_main| / median |g_b| measured on an E_M stage-2 checkpoint (ibptt.calib=true)
+
+experiment:
+  name: epic_stage2
+  save_checkpoint_every: 5000
+  validate_every: 5000
+  min_validate: 20000
+  n_epochs: 20000000
+  # optional checkpoint (relative to $HOOD_DATA) to initialise from, e.g. a model
+  # pre-trained without self-collision; null trains from scratch
+  checkpoint_path: experiments/epic_stage1/checkpoints/step_0000120000.pth  # <- your stage-1 checkpoint
+
+runner:
+  postcvpr_space_ext:
+    force_names:
+      - 'ext_force_energy'
+      - 'gravitational_energy'
+    warmup_steps: 100
+    optimizer:
+      lr: 5e-5
+      decay_steps: 50_000
+      decay_rate: 5e-1
+    material:
+      lame_mu_min: 15909
+      lame_mu_max: 63636
+      lame_lambda_min: 3535.414406069427
+      lame_lambda_max: 93333.73508005822
+      bending_coeff_min: 6.370782056371576e-08
+      bending_coeff_max: 0.0013139737991266374
+      density_min: 4.34e-2
+      density_max: 7e-1
+      wind_min: 0
+      wind_max: 10
+
+      energy_type_prob: 'stvk'
+    self_col: False
+
+dataloader:
+  num_workers: 8
+  batch_size: 1
+  pyg_data: True
+  dataset:
+    postcvpr:
+      data_root: 'vto_dataset/smpl_parameters'
+      smpl_model: 'smpl/SMPL_FEMALE.pkl'
+      garment_dict_file: 'garments_dict.pkl'
+      split_path: 'datasplits/train.csv'
+      val_split_path: 'datasplits/val_sim.csv'
+      val_sim_dir: 'simulation_hood_full'
+      lookup_steps: 5
+      pinned_verts: True
+      random_betas: True
+      betas_scale: 3.
+      n_coarse_levels: 3
+
+criterions:
+  postcvpr.ext_force_energy:
+  postcvpr.mataug.minkowski_penalty:
+    weight: 10.0
+  postcvpr.mataug.stretching_energy:
+  postcvpr.inertia:
+  postcvpr.gravitational_energy:
+    z_axis: 1
+  postcvpr.collision_penalty:
+    weight_start: 5e+3
+    weight_max: 5e+5
+    eps: 2e-3
+    start_rampup_iteration: 50000
+    n_rampup_iterations: 100000
+  postcvpr.mataug.bending_energy:
+  postcvpr.friction_energy:
+    mu: 0.5
+    friction_radius: 3e-3
+
+model:
+  postcvpr_space_ext:
+    core_model: 'postcvpr_space'
+    architecture: "f,c0,s|f,c0,s|f,c0,s|d:c0,c1|c0,c1|c0,c1|d:c1|c1|c1|u:c0,c1|c0,c1|c0,c1|u:f,c0,s|f,c0,s|f,c0,s"
+    collision_radius: 3e-2
+    k_world_edges: 1
+    n_coarse_levels: 3
+
+device: 'cuda:0'

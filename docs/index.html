@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EPIC: Robust Self-Intersection Handling via Early Prevention in Neural Cloth Simulation</title>
+  <meta name="description" content="EPIC prevents cloth self-intersections in neural cloth simulation by correcting crossings at their onset: a Minkowski separation penalty and inserted, onset-targeted backpropagation through time.">
+  <meta property="og:title" content="EPIC: Robust Self-Intersection Handling via Early Prevention in Neural Cloth Simulation">
+  <meta property="og:image" content="static/images/fig1_teaser.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=STIX+Two+Text:wght@400;600&display=swap" rel="stylesheet">
+  <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <style>
+    :root {
+      --plum: #7a3e65;
+      --plum-soft: #f6eef3;
+      --rose: #c9879f;
+      --ink: #1f1d21;
+      --muted: #6b6670;
+      --line: #e8e2e6;
+      --bg: #ffffff;
+      --max: 1100px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg);
+           line-height: 1.65; font-size: 17px; -webkit-font-smoothing: antialiased; }
+    a { color: var(--plum); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+          border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; gap: 22px; align-items: center; height: 52px; font-size: 14px; font-weight: 500; }
+    nav .brand { font-family: 'STIX Two Text', serif; font-size: 20px; color: var(--plum); margin-right: auto; font-weight: 600; }
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--plum); text-decoration: none; }
+
+    header { text-align: center; padding: 64px 0 28px; }
+    header h1 { font-family: 'STIX Two Text', serif; font-weight: 600; font-size: clamp(30px, 4.4vw, 46px);
+                line-height: 1.2; margin: 0 auto 8px; max-width: 900px; }
+    header h1 .acr { color: var(--plum); }
+    .rule { width: 56px; height: 2px; background: var(--rose); margin: 22px auto; border: 0; }
+    .authors { font-size: 18px; margin: 0 auto; max-width: 860px; }
+    .authors span { white-space: nowrap; margin: 0 8px; }
+    .affil { color: var(--muted); font-size: 15px; margin-top: 8px; }
+    .affil span { margin: 0 10px; white-space: nowrap; }
+    .buttons { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px;
+           background: var(--ink); color: #fff; font-weight: 500; font-size: 15px; }
+    .btn:hover { background: var(--plum); text-decoration: none; }
+    .btn.disabled { background: #bdb6bb; pointer-events: none; }
+    .btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+    section { padding: 48px 0; }
+    section + section { border-top: 1px solid var(--line); }
+    h2 { font-family: 'STIX Two Text', serif; font-weight: 600; font-size: 32px; margin: 0 0 6px; text-align: center; }
+    .sub { text-align: center; color: var(--muted); margin: 0 auto 30px; max-width: 760px; }
+    h3 { font-size: 18px; font-weight: 600; margin: 0 0 6px; }
+    figure { margin: 0; }
+    figure img, figure video { width: 100%; display: block; border-radius: 10px; }
+    figcaption { color: var(--muted); font-size: 14.5px; margin-top: 10px; text-align: center; }
+    .abstract { max-width: 860px; margin: 0 auto; text-align: justify; }
+    .tldr { background: var(--plum-soft); border-left: 3px solid var(--plum); padding: 16px 20px; border-radius: 6px;
+            max-width: 860px; margin: 0 auto 26px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 34px 0 6px; }
+    .stat { text-align: center; padding: 18px 10px; border: 1px solid var(--line); border-radius: 12px; }
+    .stat b { display: block; font-family: 'STIX Two Text', serif; font-size: 40px; color: var(--plum); line-height: 1.1; font-weight: 600; }
+    .stat span { color: var(--muted); font-size: 14px; }
+
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 30px; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+    .card p { margin: 6px 0 0; color: #3b3740; font-size: 15.5px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+           color: var(--plum); background: var(--plum-soft); padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+
+    .tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab { border: 1px solid var(--line); background: #fff; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+           font: 500 14px Inter, sans-serif; color: var(--muted); }
+    .tab.active, .tab:hover { border-color: var(--plum); color: var(--plum); background: var(--plum-soft); }
+    .player { max-width: 960px; margin: 0 auto; }
+    .player video { border: 1px solid var(--line); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .vcard video { border: 1px solid var(--line); }
+    .vcard h3 { font-size: 15px; margin-top: 8px; text-align: center; font-weight: 500; color: var(--muted); }
+
+    table { border-collapse: collapse; width: 100%; font-size: 15px; margin-top: 26px; }
+    th, td { padding: 9px 10px; text-align: center; border-bottom: 1px solid var(--line); }
+    th { font-weight: 600; font-size: 13.5px; color: var(--muted); }
+    td:first-child, th:first-child { text-align: left; }
+    tr.ours td { background: var(--plum-soft); font-weight: 600; }
+    tr.ours td:first-child { color: var(--plum); }
+    .tablewrap { overflow-x: auto; }
+    .note { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+
+    pre { background: #f7f5f6; border: 1px solid var(--line); border-radius: 10px; padding: 18px; overflow-x: auto;
+          font-size: 13.5px; line-height: 1.5; }
+    footer { text-align: center; color: var(--muted); font-size: 13.5px; padding: 36px 0 50px; border-top: 1px solid var(--line); }
+
+    @media (max-width: 800px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cards, .grid2, .grid3 { grid-template-columns: 1fr; }
+      nav .links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">EPIC</a>
+    <span class="links" style="display:flex;gap:22px">
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#comparisons">Comparisons</a>
+      <a href="#results">Results</a>
+      <a href="#ablation">Ablation</a>
+      <a href="#video">Video</a>
+      <a href="#bibtex">BibTeX</a>
+    </span>
+  </div>
+</nav>
+
+<header class="wrap">
+  <h1><span class="acr">EPIC</span>: Robust Self-Intersection Handling via Early Prevention in Neural Cloth Simulation</h1>
+  <hr class="rule">
+  <div class="authors">
+    <span><a href="https://github.com/swang3081">Sinan Wang</a><sup>1</sup></span>
+    <span>Zhouyingcheng Liao<sup>2</sup></span>
+    <span>Jinjin He<sup>1</sup></span>
+    <span>Yuchen Sun<sup>1</sup></span>
+    <span>Duowen Chen<sup>1</sup></span>
+    <span>Jihun Yu<sup>3</sup></span>
+    <span>Taku Komura<sup>2</sup></span>
+    <span>Bo Zhu<sup>1</sup></span>
+  </div>
+  <div class="affil">
+    <span><sup>1</sup>Georgia Institute of Technology</span>
+    <span><sup>2</sup>Max Planck Institute for Informatics</span>
+    <span><sup>3</sup>Epic Games</span>
+  </div>
+  <div class="buttons">
+    <a class="btn disabled" href="#"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3v5h5"/></svg>Paper (coming soon)</a>
+    <a class="btn" href="https://github.com/swang3081/EPIC"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>Code</a>
+    <a class="btn" href="#video"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Video</a>
+  </div>
+</header>
+
+<section id="overview">
+  <div class="wrap">
+    <figure>
+      <img src="static/images/fig1_teaser.jpg" alt="SENC vs EPIC on four garments">
+      <figcaption>Compared with SENC, a state-of-the-art method for self-collision handling in neural cloth simulation,
+        EPIC substantially reduces cloth self-intersections. Numbers: intersecting triangle pairs; pink: inner side of the cloth.</figcaption>
+    </figure>
+
+    <div class="stats">
+      <div class="stat"><b>~40&times;</b><span>fewer intersecting pairs<br>on the t-shirt</span></div>
+      <div class="stat"><b>~10&times;</b><span>fewer intersecting pairs<br>on the long skirt</span></div>
+      <div class="stat"><b>8&times;</b><span>fewer frames tangled<br>on the long skirt</span></div>
+      <div class="stat"><b>12&ndash;63&times;</b><span>faster loss evaluation<br>than SENC's volume loss</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <p class="sub">&nbsp;</p>
+    <div class="tldr"><b>TL;DR</b>: correct crossings <i>at their onset</i>, while a small local push still moves the cloth
+      layers back to their original sides, instead of untangling deep tangles after the fact.</div>
+    <p class="abstract">
+      Self-intersections remain a major challenge in neural cloth simulation: a small crossing between cloth layers can
+      grow into a tangle that persists for many frames. Existing methods provide weak corrections when crossings are
+      small, yet separating the layers becomes ambiguous once a deep tangle forms. Classical simulators prevent
+      crossings by responding to approaching layers, but a neural simulator can predict an intersecting state in a
+      single step. Our insight is to bring this preventive principle into learning by addressing crossings while they
+      are still shallow, when a small local correction can move the layers back to their original sides. We present
+      EPIC, which combines a Minkowski-based loss that directly penalizes penetration between triangles with inserted,
+      onset-targeted backpropagation through time (iBPTT), which propagates losses from early crossings through the
+      preceding predictions to keep them from developing into persistent tangles. On the benchmark of SENC, a
+      state-of-the-art self-supervised simulator, EPIC has about <b>40&times;</b> fewer intersecting triangle pairs on a
+      t-shirt and <b>10&times;</b> fewer on a long skirt, and spends <b>8&times;</b> fewer frames tangled on the long
+      skirt. Its loss is <b>12&ndash;63&times;</b> faster to evaluate than SENC's penetration-volume loss, and its
+      predictions more closely match simulated ground truth.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Small crossings become persistent tangles</h2>
+    <p class="sub">In SENC, a crossing that starts small can grow over a few frames and then stays for a long time.
+      EPIC stops it while it is still shallow.</p>
+    <div class="grid2">
+      <figure class="vcard"><video src="static/videos/teaser_motion.mp4" poster="static/images/poster_teaser_motion.jpg" autoplay muted loop playsinline></video>
+        <h3>EPIC in motion</h3></figure>
+      <figure class="vcard"><video src="static/videos/tangle_intro.mp4" poster="static/images/poster_tangle_intro.jpg" autoplay muted loop playsinline></video>
+        <h3>A small crossing in SENC vs. EPIC</h3></figure>
+    </div>
+    <figure style="margin-top:30px">
+      <img src="static/images/filmstrip.jpg" alt="Film strip of a crossing event, SENC vs EPIC">
+      <figcaption>One crossing event on the long skirt, followed through time. SENC's crossing grows over several frames to
+        239 intersecting pairs; EPIC keeps the skirt free of intersections throughout. Green: triangles of intersecting pairs.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <p class="sub">EPIC keeps SENC's network and physical energies. It changes what the simulator is supervised with
+      (a per-frame penetration-depth loss) and when gradients flow (from the onset of each crossing).</p>
+    <figure>
+      <img src="static/images/pipeline.jpg" alt="EPIC pipeline">
+      <figcaption><b>Top:</b> a regular training step. $\Phi_\theta$ predicts $x_{t+1}$ under the physical energies and
+        $wE_M$; the next input is detached. <b>Right:</b> $E_M$ penalizes each intersecting non-adjacent triangle pair by
+        the length of its minimum separating translation. <b>Bottom:</b> iBPTT. From a state five frames before an onset,
+        $E_M$ on the early growth is backpropagated through up to $T=10$ predictions; every ten iterations,
+        $\lambda g_b$ is added to $g_{main}$.</figcaption>
+    </figure>
+    <div class="cards">
+      <div class="card">
+        <span class="tag">Per frame</span>
+        <h3>Minkowski separation penalty</h3>
+        <p>For two triangles $A$, $B$, the signed distance $\phi(A,B)$ of the origin to the Minkowski difference $A-B$
+          is the depth of their minimum separating translation (over the 11 separating axes). EPIC sums
+          $E_M=\sum_{(A,B)}[-\phi(A,B)]_+$ over all intersecting non-adjacent pairs. At a shallow onset, the gradient
+          of this depth points back to the original side, even when the crossing is tiny. A GPU spatial hash and a
+          batched separating-axis test make the loss 12&ndash;63&times; faster than SENC's penetration-volume loss.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Across frames</span>
+        <h3>Inserted, onset-targeted BPTT</h3>
+        <p>Gradient-free roll-outs of the current model collect intersection <i>onsets</i> (first intersecting frame
+          after three clean ones). Every ten iterations, an extra roll-out starts five frames before an onset. $E_M$
+          from the first five steps of the crossing's growth is backpropagated through up to ten preceding predictions,
+          using a memory-efficient adjoint sweep. This gradient $\lambda g_b$ is added to the regular update. The model
+          learns to avoid the predictions that led to the crossing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comparisons">
+  <div class="wrap">
+    <h2>Comparisons with SENC</h2>
+    <p class="sub">Side-by-side roll-outs of the released SENC model (left) and EPIC (right) on unseen garments and
+      motions. Pink: inner side of the cloth.</p>
+    <div class="tabs" id="cmp-tabs">
+      <button class="tab active" data-src="cmp_longskirt">Long skirt</button>
+      <button class="tab" data-src="cmp_longsleeves">Long sleeves</button>
+      <button class="tab" data-src="cmp_slitdress">Slit dress</button>
+      <button class="tab" data-src="cmp_dress">Dress</button>
+      <button class="tab" data-src="cmp_trousers">Trousers</button>
+      <button class="tab" data-src="cmp_openshirt">Open shirt</button>
+    </div>
+    <div class="player">
+      <video id="cmp-video" src="static/videos/cmp_longskirt.mp4" poster="static/images/poster_cmp_longskirt.jpg" autoplay muted loop playsinline controls></video>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Qualitative and quantitative results</h2>
+    <p class="sub">Against HOOD, SENC and ContourCraft's losses trained on the same network.</p>
+    <figure>
+      <img src="static/images/fig5_qualitative.jpg" alt="Qualitative comparison with HOOD, SENC and ContourCraft loss">
+      <figcaption>Full view and 2.5&times; close-up of the boxed region. All baselines leave crossed folds or panels
+        folded through the cloth, while EPIC has no intersection in every case. Green: triangles of intersecting pairs;
+        numbers: intersecting pairs of the whole garment (&darr;).</figcaption>
+    </figure>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">Method</th><th colspan="2">t-shirt</th><th colspan="2">long skirt</th><th colspan="2">dress</th></tr>
+          <tr><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HOOD</td><td>159</td><td>85.8</td><td>51.0</td><td>32.2</td><td>38.8</td><td>45.5</td></tr>
+          <tr><td>SENC</td><td>61.2</td><td>88.3</td><td>24.8</td><td>50.6</td><td>14.8</td><td>62.8</td></tr>
+          <tr><td>ContourCraft loss</td><td>19.7</td><td>29.0</td><td>591</td><td>81.6</td><td>212</td><td>25.4</td></tr>
+          <tr class="ours"><td>EPIC (ours)</td><td>1.48</td><td>15.2</td><td>2.31</td><td>6.4</td><td>0.526</td><td>5.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">SENC's four held-out AMASS sequences (2175 frames). Exact CGAL counts of intersecting triangle
+      pairs. EPIC and the ContourCraft loss: mean over five stage-2 checkpoints; HOOD and SENC: released models.
+      Tangles on the long skirt (runs of &gt; 20 pairs): SENC spends 429 frames per roll-out tangled with a longest
+      tangle of 97 frames; EPIC spends 50 frames, and its longest tangle lasts 16 frames.</p>
+  </div>
+</section>
+
+<section id="ablation">
+  <div class="wrap">
+    <h2>Ablation: iBPTT</h2>
+    <p class="sub">Same Minkowski loss, without (left) and with (right) inserted, onset-targeted BPTT. iBPTT mainly
+      shortens tangles: on the long skirt, the longest event drops from 46 to 14 frames on average over checkpoints.</p>
+    <div class="grid3">
+      <figure class="vcard"><video src="static/videos/abl_slitdress.mp4" poster="static/images/poster_abl_slitdress.jpg" autoplay muted loop playsinline></video><h3>Slit dress</h3></figure>
+      <figure class="vcard"><video src="static/videos/abl_hooddress.mp4" poster="static/images/poster_abl_hooddress.jpg" autoplay muted loop playsinline></video><h3>Hooded tight dress</h3></figure>
+      <figure class="vcard"><video src="static/videos/abl_longskirt.mp4" poster="static/images/poster_abl_longskirt.jpg" autoplay muted loop playsinline></video><h3>Long skirt</h3></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>More results</h2>
+    <p class="sub">EPIC across garments and motions.</p>
+    <div class="grid2">
+      <figure class="vcard"><video src="static/videos/more_results_1.mp4" poster="static/images/poster_more_results_1.jpg" autoplay muted loop playsinline></video></figure>
+      <figure class="vcard"><video src="static/videos/more_results_2.mp4" poster="static/images/poster_more_results_2.jpg" autoplay muted loop playsinline></video></figure>
+    </div>
+  </div>
+</section>
+
+<section id="video">
+  <div class="wrap">
+    <h2>Video</h2>
+    <p class="sub">With narration.</p>
+    <div class="player">
+      <video src="static/videos/EPIC_video.mp4" controls preload="metadata" playsinline></video>
+    </div>
+  </div>
+</section>
+
+<section id="bibtex">
+  <div class="wrap">
+    <h2>BibTeX</h2>
+    <p class="sub">&nbsp;</p>
+<pre>@article{wang2026epic,
+  title   = {{EPIC}: Robust Self-Intersection Handling via Early Prevention in Neural Cloth Simulation},
+  author  = {Wang, Sinan and Liao, Zhouyingcheng and He, Jinjin and Sun, Yuchen and Chen, Duowen and
+             Yu, Jihun and Komura, Taku and Zhu, Bo},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+<footer>
+  Code builds on <a href="https://github.com/zycliao/senc-codes">SENC</a> and <a href="https://github.com/dolorousrtur/hood">HOOD</a>.
+  &nbsp;&middot;&nbsp; <a href="https://github.com/swang3081/EPIC">github.com/swang3081/EPIC</a>
+</footer>
+
+<script>
+  const v = document.getElementById('cmp-video');
+  document.querySelectorAll('#cmp-tabs .tab').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#cmp-tabs .tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    v.poster = 'static/images/poster_' + b.dataset.src + '.jpg';
+    v.src = 'static/videos/' + b.dataset.src + '.mp4';
+    v.play();
+  }));
+</script>
+</body>
+</html>
