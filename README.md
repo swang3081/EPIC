@@ -2,16 +2,16 @@
 
 # EPIC: Robust Self-Intersection Handling via Early Prevention in Neural Cloth Simulation
 
-[Sinan Wang](https://github.com/swang3081)<sup>1,2</sup>,
-[Zhouyingcheng Liao](https://zycliao.com/)<sup>3</sup>,
-[Jinjin He](https://jinjinhe2001.github.io/)<sup>1,2</sup>,
-[Yuchen Sun](https://yuchen-sun-cg.github.io/)<sup>1,2</sup>,
-[Duowen Chen](https://cdwj.github.io/)<sup>2</sup>,
-Jihun Yu<sup>1</sup>,
-[Taku Komura](https://i.cs.hku.hk/~taku/)<sup>3</sup>,
-[Bo Zhu](https://faculty.cc.gatech.edu/~bozhu/)<sup>1,2</sup>
+[Sinan Wang](https://github.com/swang3081)<sup>1</sup>,
+[Zhouyingcheng Liao](https://zycliao.com/)<sup>2</sup>,
+[Jinjin He](https://jinjinhe2001.github.io/)<sup>1</sup>,
+[Yuchen Sun](https://yuchen-sun-cg.github.io/)<sup>1</sup>,
+[Duowen Chen](https://cdwj.github.io/)<sup>1</sup>,
+Jihun Yu<sup>3</sup>,
+[Taku Komura](https://i.cs.hku.hk/~taku/)<sup>2</sup>,
+[Bo Zhu](https://faculty.cc.gatech.edu/~bozhu/)<sup>1</sup>
 
-<sup>1</sup>Epic Games &nbsp;&nbsp; <sup>2</sup>Georgia Institute of Technology &nbsp;&nbsp; <sup>3</sup>Max Planck Institute for Informatics
+<sup>1</sup>Georgia Institute of Technology &nbsp;&nbsp; <sup>2</sup>Max Planck Institute for Informatics &nbsp;&nbsp; <sup>3</sup>Independent Researcher
 
 ### [🌐 Project Page](https://swang3081.github.io/EPIC/) &nbsp;|&nbsp; [🎬 Video](https://swang3081.github.io/EPIC/#video) &nbsp;|&nbsp; 📄 Paper (coming soon)
 
