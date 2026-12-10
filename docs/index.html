@@ -334,10 +334,13 @@
     <h2>Ablation: iBPTT</h2>
     <p class="sub">Same Minkowski loss, without (left) and with (right) inserted, onset-targeted BPTT. iBPTT mainly
       shortens tangles: on the long skirt, the longest event drops from 46 to 14 frames on average over checkpoints.</p>
-    <div class="grid3">
-      <figure class="vcard"><video src="static/videos/abl_slitdress.mp4" poster="static/images/poster_abl_slitdress.jpg" autoplay muted loop playsinline></video><h3>Slit dress</h3></figure>
-      <figure class="vcard"><video src="static/videos/abl_hooddress.mp4" poster="static/images/poster_abl_hooddress.jpg" autoplay muted loop playsinline></video><h3>Hooded tight dress</h3></figure>
-      <figure class="vcard"><video src="static/videos/abl_longskirt.mp4" poster="static/images/poster_abl_longskirt.jpg" autoplay muted loop playsinline></video><h3>Long skirt</h3></figure>
+    <div class="tabs" id="abl-tabs">
+      <button class="tab active" data-src="abl_hooddress">Hooded tight dress</button>
+      <button class="tab" data-src="abl_longskirt">Long skirt</button>
+      <button class="tab" data-src="abl_slitdress">Slit dress</button>
+    </div>
+    <div class="player">
+      <video id="abl-video" src="static/videos/abl_hooddress.mp4" poster="static/images/poster_abl_hooddress.jpg" autoplay muted loop playsinline controls></video>
     </div>
   </div>
 </section>
@@ -401,7 +404,7 @@
 </footer>
 
 <script>
-  for (const [tabs, vid] of [['#cmp-tabs', 'cmp-video'], ['#nedo-tabs', 'nedo-video']]) {
+  for (const [tabs, vid] of [['#cmp-tabs', 'cmp-video'], ['#nedo-tabs', 'nedo-video'], ['#abl-tabs', 'abl-video']]) {
     const v = document.getElementById(vid);
     document.querySelectorAll(tabs + ' .tab').forEach(b => b.addEventListener('click', () => {
       document.querySelectorAll(tabs + ' .tab').forEach(x => x.classList.remove('active'));
