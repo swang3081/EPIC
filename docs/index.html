@@ -116,6 +116,7 @@
       <a href="#results">Results</a>
       <a href="#method">Method</a>
       <a href="#comparisons">Comparisons</a>
+      <a href="#nedo">NeDO</a>
       <a href="#ablation">Ablation</a>
       <a href="#video">Video</a>
       <a href="#bibtex">BibTeX</a>
@@ -192,7 +193,7 @@
 <section id="results">
   <div class="wrap">
     <h2>Qualitative and quantitative results</h2>
-    <p class="sub">Against HOOD, SENC and ContourCraft's losses trained on the same network.</p>
+    <p class="sub">Against HOOD, SENC and ContourCraft's losses trained on the same network, and against the concurrent NeDO.</p>
     <figure>
       <img src="static/images/fig5_qualitative.jpg" alt="Qualitative comparison with HOOD, SENC and ContourCraft loss">
       <figcaption>Full view and 2.5&times; close-up of the boxed region. All baselines leave crossed folds or panels
@@ -217,6 +218,37 @@
       pairs. EPIC and the ContourCraft loss: mean over five stage-2 checkpoints; HOOD and SENC: released models.
       Tangles on the long skirt (runs of &gt; 20 pairs): SENC spends 429 frames per roll-out tangled with a longest
       tangle of 97 frames; EPIC spends 50 frames, and its longest tangle lasts 16 frames.</p>
+
+    <h3 style="margin-top:48px;text-align:center;font-size:22px">Against NeDO, a concurrent learned solver</h3>
+    <p class="sub">NeDO's full method adds a classical collision filter (CCF) at inference. EPIC uses none.</p>
+    <figure>
+      <img src="static/images/fig8_nedo.jpg" alt="Comparison with NeDO without and with its classical collision filter">
+      <figcaption>Full view and close-up of the boxed region. <b>Left:</b> from an intersection-free initial state,
+        NeDO without its classical collision filter (CCF) leaves the garment crumpled and heavily self-intersecting.
+        <b>Middle:</b> from an intersecting initial state, NeDO without the CCF turns the 29 initial pairs into
+        thousands. <b>Right:</b> from an intersecting initial state, NeDO with the CCF (its full method) keeps the
+        intersections for the whole sequence. EPIC has no intersection in these frames and resolves the initial
+        intersections in both cases, with a single network prediction per frame.</figcaption>
+    </figure>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">Method</th><th rowspan="2">CCF</th><th colspan="2">t-shirt</th><th colspan="2">long skirt</th><th colspan="2">dress</th></tr>
+          <tr><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th><th>pairs / frame &darr;</th><th>% frames &gt; 0 &darr;</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>NeDO</td><td>&check;</td><td>6.00<sup>*</sup></td><td>2.9</td><td>0</td><td>0</td><td>0.84<sup>*</sup></td><td>2.9</td></tr>
+          <tr><td>NeDO w/o CCF</td><td>&ndash;</td><td>1087</td><td>95.3</td><td>9307</td><td>95.5</td><td>7969</td><td>92.3</td></tr>
+          <tr class="ours"><td>EPIC (ours)</td><td>&ndash;</td><td>1.48</td><td>15.2</td><td>2.31</td><td>6.4</td><td>0.526</td><td>5.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Same sequences, garments, initial states, body motion and material; released NeDO model. CCF:
+      classical collision filter at inference, which checks every solver iterate for collisions and truncates it.
+      With the CCF and an intersection-free initial state, NeDO creates no intersection, as designed; EPIC does not
+      reach zero. <sup>*</sup>All of these pairs are inherited from the intersecting initial state of sequence 104_54
+      and kept in every frame (207 on the t-shirt, 29 on the dress); EPIC removes them within the first frames.
+      NeDO w/o CCF: mean of two roll-outs.</p>
   </div>
 </section>
 
@@ -271,6 +303,28 @@
     </div>
     <div class="player">
       <video id="cmp-video" src="static/videos/cmp_longskirt.mp4" poster="static/images/poster_cmp_longskirt.jpg" autoplay muted loop playsinline controls></video>
+    </div>
+  </div>
+</section>
+
+<section id="nedo">
+  <div class="wrap">
+    <h2>Comparison with NeDO</h2>
+    <p class="sub">NeDO is a concurrent learned iterative cloth solver. Its intersection-free results rely on a
+      classical collision filter at inference, which cuts back the displacements its network proposes wherever cloth
+      would intersect. EPIC never uses one. With the filter switched off, neither method has classical collision
+      handling: NeDO still detects contact pairs and feeds their contact forces to its solver, thirty iterations per
+      time step, yet leaves thousands of intersecting pairs, although it is trained with a contact energy. And when
+      the initial state already intersects, the full method with the filter keeps the intersections, while EPIC
+      resolves them.</p>
+    <div class="tabs" id="nedo-tabs">
+      <button class="tab active" data-src="nedo_tshirt">T-shirt</button>
+      <button class="tab" data-src="nedo_longskirt">Long skirt</button>
+      <button class="tab" data-src="nedo_dress">Dress</button>
+      <button class="tab" data-src="nedo_intersecting">Intersecting initial state (NeDO with filter)</button>
+    </div>
+    <div class="player">
+      <video id="nedo-video" src="static/videos/nedo_tshirt.mp4" poster="static/images/poster_nedo_tshirt.jpg" autoplay muted loop playsinline controls></video>
     </div>
   </div>
 </section>
@@ -347,14 +401,16 @@
 </footer>
 
 <script>
-  const v = document.getElementById('cmp-video');
-  document.querySelectorAll('#cmp-tabs .tab').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#cmp-tabs .tab').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    v.poster = 'static/images/poster_' + b.dataset.src + '.jpg';
-    v.src = 'static/videos/' + b.dataset.src + '.mp4';
-    v.play();
-  }));
+  for (const [tabs, vid] of [['#cmp-tabs', 'cmp-video'], ['#nedo-tabs', 'nedo-video']]) {
+    const v = document.getElementById(vid);
+    document.querySelectorAll(tabs + ' .tab').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll(tabs + ' .tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      v.poster = 'static/images/poster_' + b.dataset.src + '.jpg';
+      v.src = 'static/videos/' + b.dataset.src + '.mp4';
+      v.play();
+    }));
+  }
 </script>
 </body>
 </html>
