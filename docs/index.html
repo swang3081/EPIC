@@ -308,9 +308,9 @@
 <section id="nedo">
   <div class="wrap">
     <h2>Comparison with NeDO</h2>
-    <p class="sub">NeDO is a concurrent learned iterative cloth solver. Its intersection-free results rely on a
+    <p class="sub">NeDO is a concurrent learned iterative cloth solver. <b>Its intersection-free results rely on a
       classical collision filter at inference, which cuts back the displacements its network proposes wherever cloth
-      would intersect. EPIC never uses one. With the filter switched off, neither method has classical collision
+      would intersect.</b> EPIC never uses one. With the filter switched off, neither method has classical collision
       handling: NeDO still detects contact pairs and feeds their contact forces to its solver, thirty iterations per
       time step, yet leaves thousands of intersecting pairs, although it is trained with a contact energy. And when
       the initial state already intersects, the full method with the filter keeps the intersections, while EPIC
