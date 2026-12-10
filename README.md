@@ -13,7 +13,7 @@ Jihun Yu<sup>3</sup>,
 
 <sup>1</sup>Georgia Institute of Technology &nbsp;&nbsp; <sup>2</sup>Max Planck Institute for Informatics &nbsp;&nbsp; <sup>3</sup>Independent Researcher
 
-### [🌐 Project Page](https://swang3081.github.io/EPIC/) &nbsp;|&nbsp; [🎬 Video](https://swang3081.github.io/EPIC/#video) &nbsp;|&nbsp; 📄 Paper (coming soon)
+[Project page](https://swang3081.github.io/EPIC/) | [Video](https://swang3081.github.io/EPIC/#video) | Paper (coming soon)
 
 <img src="docs/static/images/fig1_teaser.jpg" width="100%">
 
