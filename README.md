@@ -2,7 +2,7 @@
 
 # EPIC: Robust Self-Intersection Handling via Early Prevention in Neural Cloth Simulation
 
-[Sinan Wang](https://github.com/swang3081),
+[Sinan Wang](https://sinanw.com/),
 [Zhouyingcheng Liao](https://zycliao.com/),
 [Jinjin He](https://jinjinhe2001.github.io/),
 [Yuchen Sun](https://yuchen-sun-cg.github.io/),
