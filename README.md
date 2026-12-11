@@ -11,7 +11,7 @@
 [Taku Komura](https://i.cs.hku.hk/~taku/),
 [Bo Zhu](https://faculty.cc.gatech.edu/~bozhu/)
 
-[Project page](https://swang3081.github.io/EPIC/) | [Video](https://swang3081.github.io/EPIC/#video) | Paper (coming soon)
+[Project page](https://swang3081.github.io/EPIC/) | [Video](https://swang3081.github.io/EPIC/#video) | [Paper](https://arxiv.org/abs/2612.16189)
 
 <img src="docs/static/images/fig1_teaser.jpg" width="100%">
 
@@ -218,6 +218,7 @@ The paper averages three roll-outs per checkpoint over the 50k–70k checkpoints
   title   = {{EPIC}: Robust Self-Intersection Handling via Early Prevention in Neural Cloth Simulation},
   author  = {Wang, Sinan and Liao, Zhouyingcheng and He, Jinjin and Sun, Yuchen and Chen, Duowen and
              Yu, Jihun and Komura, Taku and Zhu, Bo},
+  journal = {arXiv preprint arXiv:2612.16189},
   year    = {2026}
 }
 ```
