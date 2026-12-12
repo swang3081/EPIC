@@ -221,7 +221,8 @@
       tangle of 97 frames; EPIC spends 50 frames, and its longest tangle lasts 16 frames.</p>
 
     <h3 style="margin-top:48px;text-align:center;font-size:22px">Against NeDO, a concurrent learned solver</h3>
-    <p class="sub">NeDO's full method adds a classical collision filter (CCF) at inference. EPIC uses none.</p>
+    <p class="sub">NeDO's full method adds a classical collision filter (CCF) at inference. EPIC uses none, and supports
+      end-to-end differentiation through simulation roll-outs.</p>
     <figure>
       <img src="static/images/fig8_nedo.jpg" alt="Comparison with NeDO without and with its classical collision filter">
       <figcaption>Full view and close-up of the boxed region. <b>Left:</b> from an intersection-free initial state,
@@ -311,7 +312,8 @@
     <h2>Comparison with NeDO</h2>
     <p class="sub"><a href="https://zhoujingyu.com/nedo/">NeDO</a> is a concurrent learned iterative cloth solver. <b>Its intersection-free results rely on a
       classical collision filter at inference, which cuts back the displacements its network proposes wherever cloth
-      would intersect.</b> EPIC never uses one. With the filter switched off, neither method has classical collision
+      would intersect.</b> EPIC never uses one: unlike NeDO, it supports end-to-end differentiation through simulation
+      roll-outs, without explicit collision filtering. With the filter switched off, neither method has classical collision
       handling: NeDO still detects contact pairs and feeds their contact forces to its solver, thirty iterations per
       time step, yet leaves thousands of intersecting pairs, although it is trained with a contact energy. And when
       the initial state already intersects, the full method with the filter keeps the intersections, while EPIC
