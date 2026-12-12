@@ -15,8 +15,9 @@
 
 <img src="docs/static/images/fig1_teaser.jpg" width="100%">
 
-<em>Compared with SENC, a state-of-the-art method for self-collision handling in neural cloth simulation, EPIC substantially
-reduces cloth self-intersections. Numbers: intersecting triangle pairs; pink: inner side of the cloth.</em>
+<em>Compared with SENC, a state-of-the-art method for self-collision handling in neural cloth simulation, and with NeDO without
+its classical collision filter, EPIC substantially reduces cloth self-intersections. Numbers: intersecting triangle pairs; pink:
+inner side of the cloth.</em>
 
 </div>
 
