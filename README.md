@@ -39,6 +39,10 @@ small local correction moves the layers back to their original sides.
 On SENC's benchmark, EPIC has **~40× fewer** intersecting triangle pairs on a t-shirt, **~10×** fewer on a long
 skirt and **~28×** fewer on a dress, and spends **8× fewer frames tangled** on the long skirt.
 
+Unlike [NeDO](https://zhoujingyu.com/nedo/), a concurrent learned solver that incorporates a classical collision filter
+during inference, EPIC supports end-to-end differentiation through simulation roll-outs without explicit collision
+filtering: inference is a single network prediction per frame.
+
 <div align="center">
 <img src="docs/static/images/pipeline.jpg" width="100%">
 </div>
