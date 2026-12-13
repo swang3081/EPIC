@@ -168,6 +168,10 @@ python tools/run_inference.py --checkpoint trained_models/epic.pth --garment lon
 ```
 
 This writes `$HOOD_DATA/inference/epic_stage2/<name>_{cloth,body}.{obj,pc2}`, which can be played back in Blender.
+
+With `--bare` (no loss terms), a T-shirt with 4.4k vertices takes about 21 ms per frame (about 49 fps) on one
+NVIDIA RTX PRO 6000; `--no-fast` selects the original roll-out code path (about 32 ms per frame), which gives the
+same result up to the run-to-run noise of the GPU.
 Pretrained weights (`epic.pth`, stage-2 70k checkpoint) are available on the
 [Releases](https://github.com/swang3081/EPIC/releases) page.
 

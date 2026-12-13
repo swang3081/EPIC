@@ -11,7 +11,7 @@ from utils import normalization, common
 from utils.cloth_and_material import VertexNormalsPYG
 from utils.common import NodeType, gather, add_field_to_pyg_batch, \
     make_pervertex_tensor_from_lens
-from utils.connectivity import compute_connectivity_pt
+from utils.connectivity import compute_connectivity_pt, compute_nearest_connectivity_gpu
 
 
 @dataclass
@@ -135,6 +135,38 @@ class Model(nn.Module):
         sample_updated = Batch.from_data_list(examples_updated)
 
         return sample_updated
+
+    def add_positional_edges_fast(self, sample):
+        """
+        Same body edges as `add_positional_edges`, for a batch with one graph and `k_world_edges == 1`:
+        the nearest-neighbour search runs on the GPU and the edges are written into the batch directly
+        (no `get_example` / `Batch.from_data_list`). Used by `valid_rollout(..., fast=True)`.
+        """
+        vertices_cloth = sample['cloth'].pos
+        vertices_obstacle = sample['obstacle'].pos
+
+        indices_from, indices_to = compute_nearest_connectivity_gpu(vertices_cloth, vertices_obstacle,
+                                                                    self.collision_radius)
+
+        # remove edges to obstacle nodes that are marked as omitted
+        vertex_type_mask = sample['obstacle'].vertex_type[indices_to][..., 0] != NodeType.OBSTACLE_OMIT
+        indices_from = indices_from[vertex_type_mask]
+        indices_to = indices_to[vertex_type_mask]
+
+        edge_slice = torch.tensor([0, indices_from.numel()])
+        for key, edge_index in ((('cloth', 'world_edge', 'obstacle'), torch.stack([indices_from, indices_to], dim=0)),
+                                (('obstacle', 'world_edge', 'cloth'), torch.stack([indices_to, indices_from], dim=0))):
+            sample[key].edge_index = edge_index
+            sample._slice_dict[key] = {'edge_index': edge_slice}
+            sample._inc_dict[key] = {'edge_index': torch.zeros(1, 2, 1, dtype=torch.long)}
+
+        obstacle_active_mask = torch.zeros_like(vertices_obstacle[:, :1], dtype=torch.bool)
+        obstacle_active_mask[indices_to] = True
+        sample['obstacle'].active_mask = obstacle_active_mask
+        sample._slice_dict['obstacle']['active_mask'] = torch.tensor([0, vertices_obstacle.shape[0]])
+        sample._inc_dict['obstacle']['active_mask'] = None
+
+        return sample
 
     def get_relative_pos(self, pos, edges):
         """Compute relative positions of nodes in each edge"""
@@ -380,7 +412,10 @@ class Model(nn.Module):
         sample = self.replace_pinned_verts(sample)
 
         # construct body edges
-        sample = self.add_positional_edges(sample)
+        if getattr(self, 'fast_inference', False) and sample.num_graphs == 1 and self.k_world_edges == 1:
+            sample = self.add_positional_edges_fast(sample)
+        else:
+            sample = self.add_positional_edges(sample)
 
         # make feature vectors for all nodes in the graph
         sample = self.make_nodefeatures(sample)

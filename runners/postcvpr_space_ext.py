@@ -125,7 +125,7 @@ class Runner(BaseRunner):
         self.writer = None
         self.debug = is_debug()
 
-    def _rollout(self, sequence, n_steps, progressbar=False, bare=False, material_dict=None):
+    def _rollout(self, sequence, n_steps, progressbar=False, bare=False, material_dict=None, reuse_cloth_obj=False):
         trajectory = []
         obstacle_trajectory = []
 
@@ -137,7 +137,8 @@ class Runner(BaseRunner):
 
         prev_out_dict = None
         for i in pbar:
-            state = self.collect_sample_wholeseq(sequence, i, prev_out_dict, material_dict=material_dict)
+            state = self.collect_sample_wholeseq(sequence, i, prev_out_dict, material_dict=material_dict,
+                                                 reuse_cloth_obj=reuse_cloth_obj)
 
             if i == 0:
                 state = self.collision_solver.solve(state)
