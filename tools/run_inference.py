@@ -10,6 +10,7 @@ import argparse
 import os
 import random
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +35,9 @@ p.add_argument('--sequence', default='stretch', help='name in vto_dataset/smpl_p
 p.add_argument('--smpl', default='smpl/SMPL_NEUTRAL.pkl', help='relative to $HOOD_DATA/aux_data')
 p.add_argument('--n-steps', type=int, default=300)
 p.add_argument('--bare', action='store_true', help='skip loss terms (faster, no self-intersection metric)')
+p.add_argument('--no-fast', action='store_true', help='use the original, slower roll-out code path')
+p.add_argument('--compile', action='store_true', help='torch.compile the network: about 4 ms less per frame, but about 25 s of compilation first, '
+                    'so it only pays off for several thousand frames')
 # defaults = the active material block of inference.py
 p.add_argument('--density', type=float, default=0.20022)
 p.add_argument('--lame-mu', type=float, default=23600.0)
@@ -55,7 +59,13 @@ _, runner = load_runner_from_checkpoint(ckpt, modules, cfg)
 
 seq = a.sequence if a.sequence.endswith('.pkl') else str(Path(DEFAULTS.vto_root) / 'smpl_parameters' / f'{a.sequence}.pkl')
 sequence = move2device(next(iter(create_one_sequence_dataloader(seq, a.garment, modules, cfg))), 'cuda:0')
-traj = runner.valid_rollout(sequence, bare=a.bare, n_steps=a.n_steps)
+if a.compile:
+    runner.model._learned_model = torch.compile(runner.model._learned_model, dynamic=True)
+t0 = time.perf_counter()
+traj = runner.valid_rollout(sequence, bare=a.bare, n_steps=a.n_steps, fast=not a.no_fast)
+torch.cuda.synchronize()
+dt = time.perf_counter() - t0
+print(f"{len(traj['pred'])} frames in {dt:.1f} s: {1e3 * dt / len(traj['pred']):.1f} ms per frame")
 
 save_name = a.save_name or f'{Path(seq).stem}_{a.garment}'
 save_dir = os.path.join(DEFAULTS.data_root, 'inference', a.config)

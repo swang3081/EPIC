@@ -50,3 +50,22 @@ def compute_connectivity_pt(positions_from, positions_to, radius, k=None):
     indices_to = torch.LongTensor(indices_to).to(device)
 
     return indices_from, indices_to
+
+
+def compute_nearest_connectivity_gpu(positions_from, positions_to, radius, n_candidates=4):
+    """GPU version of `compute_connectivity_pt(..., k=1)`: for each point of `positions_from`, the nearest point of
+    `positions_to`, kept if it is not farther than `radius`. Returns the same edges in the same order.
+
+    The candidates come from a single-precision distance matrix; their distances are then recomputed in double
+    precision, as the KD-tree of the CPU version does.
+    """
+    center = positions_to.mean(0, keepdim=True)
+    a = positions_from - center
+    b = positions_to - center
+    d2 = (a * a).sum(1)[:, None] + (b * b).sum(1)[None] - 2 * a @ b.T
+    candidates = d2.topk(min(n_candidates, b.shape[0]), dim=1, largest=False).indices
+    dist = (positions_from.double()[:, None] - positions_to.double()[candidates]).norm(dim=-1)
+    min_dist, j = dist.min(1)
+    indices_to = candidates.gather(1, j[:, None])[:, 0]
+    mask = min_dist <= radius
+    return torch.nonzero(mask)[:, 0], indices_to[mask]

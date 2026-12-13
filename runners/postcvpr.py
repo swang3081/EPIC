@@ -590,7 +590,7 @@ class Runner(nn.Module):
         return dict(metrics_dict)
 
 
-    def valid_rollout(self, sequence, n_steps=-1, bare=False, record_time=False, material_dict=None):
+    def valid_rollout(self, sequence, n_steps=-1, bare=False, record_time=False, material_dict=None, fast=False):
         """
         Generates a trajectory for the full sequence, use this function for inference
 
@@ -598,6 +598,9 @@ class Runner(nn.Module):
         :param n_steps: number of steps to predict, if -1, predicts for the full sequence
         :param bare: if true, the loss terms are not computed, use for faster validation
         :param record_time: if true, records the time spent on the forward pass and adds it to trajectories_dicts['metrics']
+        :param fast: if true, uses the faster inference path: body edges are found on the GPU and the cloth object
+            is built once per sequence instead of once per frame. The trajectory is the same up to the
+            run-to-run noise of the GPU. Requires a fixed material (as in validation and inference).
         :return: trajectories_dicts: dict with the following fields:
             'pred': np.ndarray (NxVx3) predicted cloth trajectory
             'obstacle': np.ndarray (NxWx3) body trajectory
@@ -617,9 +620,15 @@ class Runner(nn.Module):
         if record_time:
             st_time = time.time()
 
-        trajectory, obstacle_trajectory, metrics_dict = self._rollout(sequence, n_samples,
-                                                                      progressbar=True, bare=bare,
-                                                                      material_dict=material_dict)
+        self.model.fast_inference = fast
+        try:
+            # (only passed when set: runners that override `_rollout` without this option keep working)
+            extra = dict(reuse_cloth_obj=True) if fast else dict()
+            trajectory, obstacle_trajectory, metrics_dict = self._rollout(sequence, n_samples,
+                                                                          progressbar=True, bare=bare,
+                                                                          material_dict=material_dict, **extra)
+        finally:
+            self.model.fast_inference = False
 
         if record_time:
             total_time = time.time() - st_time
@@ -635,7 +644,7 @@ class Runner(nn.Module):
             trajectories_dicts[s] = np.stack(trajectories_dicts[s], axis=0)
         return trajectories_dicts
 
-    def _rollout(self, sequence, n_steps, progressbar=False, bare=False, material_dict=None):
+    def _rollout(self, sequence, n_steps, progressbar=False, bare=False, material_dict=None, reuse_cloth_obj=False):
         trajectory = []
         obstacle_trajectory = []
 
@@ -648,7 +657,8 @@ class Runner(nn.Module):
         prev_out_dict = None
         total_time = []
         for i in pbar:
-            state = self.collect_sample_wholeseq(sequence, i, prev_out_dict, material_dict=material_dict)
+            state = self.collect_sample_wholeseq(sequence, i, prev_out_dict, material_dict=material_dict,
+                                                 reuse_cloth_obj=reuse_cloth_obj)
 
             if i == 0:
                 state = self.collision_solver.solve(state)
@@ -716,7 +726,7 @@ class Runner(nn.Module):
             prev_out_dict = state.clone()
         return metrics_dict
 
-    def collect_sample_wholeseq(self, sequence, index, prev_out_dict, material_dict=None):
+    def collect_sample_wholeseq(self, sequence, index, prev_out_dict, material_dict=None, reuse_cloth_obj=False):
 
         """
         Collects a sample from the sequence, given the previous output and the index of the current step
@@ -729,7 +739,10 @@ class Runner(nn.Module):
 
         """
         sample_step = sequence.clone()
-        sample_step = self.add_cloth_obj(sample_step, material_dict)
+        # `reuse_cloth_obj`: the sequence already carries the cloth object and the material (added once by
+        # `valid_rollout`), so they do not have to be rebuilt for every frame
+        if not reuse_cloth_obj:
+            sample_step = self.add_cloth_obj(sample_step, material_dict)
 
         # gather infor for the current step
         sample_step = self.sample_collector.sequence2sample(sample_step, index)
