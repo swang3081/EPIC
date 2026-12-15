@@ -240,6 +240,7 @@
         </thead>
         <tbody>
           <tr><td>NeDO</td><td>&check;</td><td>23.3</td><td>69.9</td><td>9.64</td><td>52.8</td><td>7.95</td><td>51.5</td></tr>
+          <tr><td>NeDO, one-ring</td><td>&check;</td><td>6.00<sup>*</sup></td><td>2.9</td><td>0</td><td>0</td><td>0.840<sup>*</sup></td><td>2.9</td></tr>
           <tr><td>NeDO w/o CCF</td><td>&ndash;</td><td>580</td><td>96.9</td><td>11812</td><td>95.7</td><td>10488</td><td>92.5</td></tr>
           <tr class="ours"><td>EPIC (ours)</td><td>&ndash;</td><td>1.48</td><td>15.2</td><td>2.31</td><td>6.4</td><td>0.526</td><td>5.5</td></tr>
         </tbody>
@@ -248,8 +249,9 @@
     <p class="note">Same sequences, garments, initial states, body motion and material; released NeDO model with its default
       configuration, one roll-out. CCF: classical collision filter at inference, which checks every solver iterate for
       collisions and truncates it. With the CCF, NeDO's remaining intersections are local fold-overs that its default contact detection
-      skips, and pairs inherited from the intersecting initial state of sequence 104_54. With the one-ring contact setting of its
-      garment examples and an intersection-free initial state, NeDO with the CCF creates no new intersection.</p>
+      skips, and pairs inherited from the intersecting initial state of sequence 104_54. One-ring: the contact setting of
+      NeDO's garment examples; from an intersection-free initial state, NeDO with the CCF then creates no new intersection.
+      <sup>*</sup> All pairs are inherited from the intersecting initial state of sequence 104_54.</p>
   </div>
 </section>
 
